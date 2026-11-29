@@ -41,3 +41,7 @@ export const FAQ_GERAKAN = [
   ["Pendaftaran saya ditolak, bisa daftar lagi?", "Bisa. Lihat alasan penolakan di halaman KTA Saya, perbaiki datanya, lalu kirim ulang."],
 ];
 
+
+// Tautan postingan media sosial resmi untuk didukung relawan & member (like, komen, share).
+// Isi dengan link postingan (Instagram/TikTok/Facebook/X); selama kosong, tombol tampil sebagai "segera hadir".
+export const DUKUNG_POSTINGAN_URL = "";

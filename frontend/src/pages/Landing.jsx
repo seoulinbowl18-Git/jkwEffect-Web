@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, IdCard, HandHeart, ShieldCheck, BadgeCheck, Network, BellRing, Lightbulb, HeartHandshake, Coins } from "lucide-react";
+import { ArrowRight, ExternalLink, Heart, MessageCircle, Share2, IdCard, HandHeart, ShieldCheck, BadgeCheck, Network, BellRing, Lightbulb, HeartHandshake, Coins } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { GibranEditorialHero } from "@/pages/GibranHero";
 import { CampaignCard } from "@/components/CampaignCard";
@@ -8,7 +8,7 @@ import { InstructionDialog } from "@/components/CampaignDialogs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useSync } from "@/lib/useSync";
 import { api } from "@/lib/api";
-import { PERAN, PERAN_COPY, FAQ_GERAKAN } from "@/lib/gerakan";
+import { PERAN, PERAN_COPY, FAQ_GERAKAN, DUKUNG_POSTINGAN_URL } from "@/lib/gerakan";
 
 
 // Kartu ajakan bergabung di hero (menggantikan kalkulator cuan): [jenis, judul, deskripsi, ikon, tombol utama?]
@@ -142,6 +142,42 @@ export default function Landing() {
             <div className="mt-8 flex flex-wrap gap-3">
               <button type="button" onClick={() => navigate("/daftar/relawan")} className="h-12 px-6 rounded-xl bg-[#C8102E] font-bold inline-flex items-center gap-2 hover:bg-[#A50021] transition-colors">Daftar Relawan <ArrowRight className="h-4 w-4" /></button>
               <button type="button" onClick={() => navigate("/daftar/anggota")} className="h-12 px-6 rounded-xl bg-white text-[#0A0A0A] font-bold inline-flex items-center gap-2 hover:bg-[#F0F0F0] transition-colors">Daftar Member <ArrowRight className="h-4 w-4" /></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* POSTER + AJAKAN DUKUNG POSTINGAN — like, komen, share */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12" data-testid="dukung-postingan">
+        <div className="overflow-hidden rounded-3xl bg-[#0A0A0A] text-white grid lg:grid-cols-[1fr_1.1fr] items-stretch shadow-soft-lg">
+          <div className="relative aspect-[972/1215]">
+            <img src="/img/poster-gibran-2029.jpg" alt="Poster Gibran 2029 dengan latar bendera Merah Putih dan peta Indonesia" width="972" height="1215" loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover object-top" />
+          </div>
+          <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
+            <p className="text-sm font-bold tracking-[0.16em] uppercase text-[#F21D43]">Aksi relawan &amp; member</p>
+            <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Dukung postingan resmi Gibran for 2029.</h2>
+            <p className="mt-4 text-white/75 leading-relaxed">Satu klik darimu ikut menggerakkan barisan. Kunjungi postingan resmi, lalu beri dukungan:</p>
+            <ul className="mt-5 grid grid-cols-3 gap-3 max-w-md">
+              {[[Heart, "Like"], [MessageCircle, "Komen"], [Share2, "Share"]].map(([Icon, t]) => (
+                <li key={t} className="rounded-2xl bg-white/[0.06] ring-1 ring-white/10 py-3 flex flex-col items-center gap-1.5">
+                  <Icon className="h-5 w-5 text-[#F21D43]" /><span className="text-sm font-bold">{t}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8">
+              {DUKUNG_POSTINGAN_URL ? (
+                <a href={DUKUNG_POSTINGAN_URL} target="_blank" rel="noopener noreferrer" data-testid="dukung-postingan-cta"
+                  className="h-14 w-full sm:w-auto px-7 rounded-2xl bg-[#C8102E] font-extrabold text-base inline-flex items-center justify-center gap-2.5 hover:bg-[#A50021] transition-colors whitespace-nowrap">
+                  Kunjungi &amp; dukung postingan <ExternalLink className="h-5 w-5" />
+                </a>
+              ) : (
+                <span data-testid="dukung-postingan-cta" aria-disabled="true"
+                  className="h-14 w-full sm:w-auto px-7 rounded-2xl bg-white/10 text-white/60 font-extrabold text-base inline-flex items-center justify-center gap-2.5 cursor-not-allowed whitespace-nowrap">
+                  Tautan segera hadir <ExternalLink className="h-5 w-5" />
+                </span>
+              )}
+              <p className="mt-3 text-xs text-white/45">Dibuka di tab baru. Gunakan bahasa yang santun saat berkomentar.</p>
             </div>
           </div>
         </div>
