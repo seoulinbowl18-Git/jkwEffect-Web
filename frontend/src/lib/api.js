@@ -25,7 +25,7 @@ export const PLATFORMS = {
 export const CATEGORIES = ["Produk", "Beauty", "Lifestyle", "F&B", "Edukasi", "Hiburan", "Fashion", "Tech"];
 // Campaign gerakan Gibran for 2029 (dibuat Admin Pusat) — tanpa brand, rate, budget & minimal views.
 export const GERAKAN_CATEGORIES = ["Agenda", "Sebar Narasi", "Aksi Sosial", "Penggalangan Dukungan"];
-export const TARGET_AKSI = { share: "Share", forward: "Forward", komentar: "Komentar", kehadiran: "Kehadiran Acara" };
+export const TARGET_AKSI = { like: "Like", komentar: "Komentar", follow: "Follow", share: "Share", forward: "Forward", kehadiran: "Kehadiran Acara" };
 export const isAksi = (c) => c?.kind === "aksi";
 
 export const STATUS = {
