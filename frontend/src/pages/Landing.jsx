@@ -271,6 +271,26 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* VIDEO BANNER (ilustrasi AI, diberi label) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12" data-testid="video-banner">
+        <figure className="relative overflow-hidden rounded-3xl shadow-soft-lg bg-black aspect-video">
+          <video
+            className="absolute inset-0 h-full w-full object-cover"
+            src="/video/gibran-2029-ilustrasi-ai.mp4"
+            poster="/video/gibran-2029-ilustrasi-ai-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="Video ilustrasi Gibran for 2029 yang dibuat dengan AI"
+          />
+          <figcaption className="absolute left-3 bottom-3 rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white">
+            Video ilustrasi dibuat dengan AI
+          </figcaption>
+        </figure>
+      </section>
+
       <InstructionDialog c={info} onClose={() => setInfo(null)} onSubmit={goSubmit} />
       <Footer />
     </div>
