@@ -4,7 +4,8 @@ import { ArrowRight, ExternalLink, Heart, MessageCircle, Share2, IdCard, HandHea
 import { Footer } from "@/components/Footer";
 import { GibranEditorialHero } from "@/pages/GibranHero";
 import { CampaignCard } from "@/components/CampaignCard";
-import { InstructionDialog } from "@/components/CampaignDialogs";
+import { InstructionDialog, AksiFormDialog } from "@/components/CampaignDialogs";
+import { useAuth } from "@/context/AuthContext";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useSync } from "@/lib/useSync";
 import { api } from "@/lib/api";
@@ -35,6 +36,8 @@ export default function Landing() {
   const [role, setRole] = useState("relawan");
   const [sections, setSections] = useState(null);
   const [info, setInfo] = useState(null);
+  const [form, setForm] = useState(null);
+  const { user } = useAuth() || {};
   const navigate = useNavigate();
 
   const version = useSync();
@@ -42,7 +45,6 @@ export default function Landing() {
     api.get("/campaigns/sections").then((r) => setSections(r.data)).catch(() => {});
   }, [version]);
 
-  const goSubmit = () => navigate("/jelajah");
   const copy = PERAN_COPY[role];
 
   return (
@@ -237,7 +239,7 @@ export default function Landing() {
             <button data-testid="landing-see-all" onClick={() => navigate("/jelajah")} className="btn-ghost h-10 text-primary">Lihat semua <ArrowRight className="h-4 w-4" /></button>
           </div>
           <div className="mt-6 flex gap-8 overflow-x-auto pt-1 pb-6 pl-6 snap-x no-scrollbar">
-            {sections.trending.slice(0, 6).map((c, i) => <CampaignCard key={c.campaign_id} c={c} rank={i + 1} onInfo={setInfo} onSubmit={goSubmit} />)}
+            {sections.trending.slice(0, 6).map((c, i) => <CampaignCard key={c.campaign_id} c={c} rank={i + 1} onInfo={setInfo} onSubmit={setForm} onOpen={setForm} />)}
           </div>
         </section>
       )}
@@ -291,7 +293,8 @@ export default function Landing() {
         </figure>
       </section>
 
-      <InstructionDialog c={info} onClose={() => setInfo(null)} onSubmit={goSubmit} />
+      <InstructionDialog c={info} onClose={() => setInfo(null)} onSubmit={setForm} />
+      <AksiFormDialog c={form} user={user} onClose={() => setForm(null)} onLogin={() => { setForm(null); navigate("/masuk?next=/"); }} />
       <Footer />
     </div>
   );

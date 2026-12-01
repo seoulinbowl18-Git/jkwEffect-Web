@@ -2,7 +2,7 @@ import { Info, ChevronRight } from "lucide-react";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { rp, num, isAksi, TARGET_AKSI } from "@/lib/api";
 
-export const CampaignCard = ({ c, onInfo, onSubmit, rank }) => {
+export const CampaignCard = ({ c, onInfo, onSubmit, onOpen, rank }) => {
   const pct = c.budget_left_pct;
   const bar = pct > 50 ? "bg-emerald-500" : pct > 20 ? "bg-amber-500" : "bg-red-500";
   return (
@@ -10,7 +10,13 @@ export const CampaignCard = ({ c, onInfo, onSubmit, rank }) => {
       {rank && (
         <span className="absolute -left-11 bottom-16 text-[120px] leading-none font-black text-transparent [-webkit-text-stroke:2px_#E9E9EF] select-none">{rank}</span>
       )}
-      <div className="relative bg-card rounded-2xl shadow-soft p-2 hover:-translate-y-1 hover:shadow-soft-lg transition-[transform,box-shadow] duration-200">
+      <div
+        className={`relative bg-card rounded-2xl shadow-soft p-2 hover:-translate-y-1 hover:shadow-soft-lg transition-[transform,box-shadow] duration-200 ${onOpen ? "cursor-pointer" : ""}`}
+        {...(onOpen ? {
+          role: "button", tabIndex: 0, "data-testid": `campaign-open-${c.campaign_id}`,
+          onClick: () => onOpen(c),
+          onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(c); } },
+        } : {})}>
         <div className="relative h-36 rounded-xl overflow-hidden bg-secondary">
           {c.thumbnail && <img src={c.thumbnail} alt={c.title} className="h-full w-full object-cover" loading="lazy" />}
           <span className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-white/95 text-xs font-semibold shadow-soft">{c.category}</span>
@@ -43,10 +49,10 @@ export const CampaignCard = ({ c, onInfo, onSubmit, rank }) => {
             </>
           )}
           <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
-            <button data-testid={`campaign-info-${c.campaign_id}`} onClick={() => onInfo(c)} className="h-10 px-3 rounded-xl border border-border text-sm font-semibold flex items-center gap-1.5 hover:bg-secondary">
+            <button data-testid={`campaign-info-${c.campaign_id}`} onClick={(e) => { e.stopPropagation(); onInfo(c); }} className="h-10 px-3 rounded-xl border border-border text-sm font-semibold flex items-center gap-1.5 hover:bg-secondary">
               <Info className="h-4 w-4" /> Instruksi
             </button>
-            <button data-testid={`campaign-submit-${c.campaign_id}`} onClick={() => onSubmit(c)} className="btn-primary h-10 px-3">
+            <button data-testid={`campaign-submit-${c.campaign_id}`} onClick={(e) => { e.stopPropagation(); onSubmit(c); }} className="btn-primary h-10 px-3">
               Submit <ChevronRight className="h-4 w-4" />
             </button>
           </div>

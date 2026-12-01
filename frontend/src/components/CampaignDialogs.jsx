@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { ExternalLink } from "lucide-react";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { api, rp, num, errMsg, fmtDate, PLATFORMS, TARGET_AKSI, isAksi } from "@/lib/api";
 
@@ -95,6 +96,99 @@ export const SubmitDialog = ({ c, onClose, onDone }) => {
               : `Video harus publik. Setelah konten disetujui, kamu bisa klaim views saat sudah mencapai minimal ${num(c.min_views)} views.`}</p>
             <button data-testid="submit-video-confirm-button" disabled={busy} className="btn-primary h-12 w-full">
               {busy ? "Mengirim..." : "Kirim submission"}
+            </button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// Pop-up saat kartu misi diklik: link bukti + centang aksi yang sudah dilakukan.
+export const AKSI_FORM = [
+  ["like", "Like"],
+  ["komentar", "Komentar"],
+  ["follow", "Follow"],
+  ["share", "Share"],
+];
+
+export const AksiFormDialog = ({ c, user, onClose, onLogin }) => {
+  const [platform, setPlatform] = useState("");
+  const [url, setUrl] = useState("");
+  const [aksi, setAksi] = useState([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (c) { setPlatform(c.platforms[0] || ""); setUrl(""); setAksi([]); } }, [c]);
+
+  const toggle = (k) => setAksi((a) => (a.includes(k) ? a.filter((x) => x !== k) : [...a, k]));
+  const target = c?.target_url || c?.post_url || c?.link_url || "";
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!user) return onLogin();
+    if (!aksi.length) return toast.error("Centang minimal satu aksi yang sudah kamu lakukan.");
+    setBusy(true);
+    try {
+      await api.post("/submissions", { campaign_id: c.campaign_id, platform, video_url: url.trim(), actions: aksi });
+      toast.success("Bukti aksi terkirim! Tunggu verifikasi admin.");
+      onClose();
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open={!!c} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="rounded-2xl border-0 shadow-soft-lg max-w-md" data-testid="aksi-form-dialog">
+        {c && (
+          <form onSubmit={submit} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle className="text-xl">{c.title}</DialogTitle>
+              <DialogDescription>Lakukan aksi di postingan, lalu kirim link sebagai bukti.</DialogDescription>
+            </DialogHeader>
+
+            {target && (
+              <a href={target} target="_blank" rel="noopener noreferrer" data-testid="aksi-target-link"
+                className="flex items-center justify-center gap-2 h-11 rounded-xl border border-primary text-primary font-semibold hover:bg-soft">
+                Buka postingan <ExternalLink className="h-4 w-4" />
+              </a>
+            )}
+
+            {c.platforms.length > 1 && (
+              <div className="flex gap-2 flex-wrap">
+                {c.platforms.map((p) => (
+                  <button type="button" key={p} data-testid={`aksi-platform-${p}`} onClick={() => setPlatform(p)}
+                    className={`flex items-center gap-1.5 px-3 h-10 rounded-xl border text-sm font-semibold transition-colors ${platform === p ? "bg-soft text-primary border-primary" : "border-border hover:bg-secondary"}`}>
+                    <PlatformIcon p={p} /> {PLATFORMS[p]}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="aksi-url" className="text-sm font-semibold">Link URL bukti</label>
+              <input id="aksi-url" data-testid="aksi-url-input" type="url" required value={url} onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://..." inputMode="url"
+                className="mt-1.5 w-full h-12 px-4 rounded-xl border border-border bg-secondary/60 focus:outline-none focus:ring-2 focus:ring-primary" />
+              <p className="mt-1 text-xs text-muted-foreground">Link komentar, postingan yang kamu share, atau profil yang kamu follow. Harus publik.</p>
+            </div>
+
+            <fieldset>
+              <legend className="text-sm font-semibold">Aksi yang sudah dilakukan</legend>
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
+                {AKSI_FORM.map(([k, label]) => (
+                  <label key={k} data-testid={`aksi-check-${k}`}
+                    className={`flex items-center gap-2 h-11 px-3 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${aksi.includes(k) ? "bg-soft text-primary border-primary" : "border-border hover:bg-secondary"}`}>
+                    <input type="checkbox" className="accent-[#C8102E] h-4 w-4" checked={aksi.includes(k)} onChange={() => toggle(k)} />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <button data-testid="aksi-submit-button" disabled={busy} className="btn-primary h-12 w-full">
+              {!user ? "Masuk untuk mengirim" : busy ? "Mengirim..." : "Kirim bukti aksi"}
             </button>
           </form>
         )}
